@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>uv 环境管理 · 操作手册</title>
+<style>
+/* ===== manual-writer 设计系统 ===== */
+:root{
+  --bg:#f4f7fc; --ink:#0f1f3a; --ink2:#51607a; --ink3:#8a97ad;
+  --brand:#0b3d91; --brand2:#0891b2;
+  --ai1:#6366f1; --ai2:#a855f7;
+  --warn1:#f59e0b; --warn2:#ef4444;
+  --card:#ffffff; --line:#e6ebf4;
+  --shadow:0 1px 2px rgba(15,31,58,.05),0 10px 30px rgba(15,31,58,.06);
+  --shadow-lg:0 4px 12px rgba(15,31,58,.08),0 24px 60px rgba(15,31,58,.10);
+  --radius:14px;
+  --grad-ai:linear-gradient(135deg,var(--ai1),var(--ai2));
+  --grad-brand:linear-gradient(135deg,var(--brand),var(--brand2));
+  --grad-warn:linear-gradient(135deg,var(--warn1),var(--warn2));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;background:var(--grad-ai);transition:width .1s}
+header.topbar{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);padding:14px 32px 14px 312px;display:flex;align-items:center;gap:14px;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--brand)}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--grad-brand);display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(11,61,145,.3)}
+.topbar .title{font-size:14px;color:var(--ink2);font-weight:500}
+.topbar .badge-ai{margin-left:auto;font-size:12px;font-weight:700;color:#fff;padding:4px 12px;border-radius:20px;background:var(--grad-ai);box-shadow:0 4px 12px rgba(99,102,241,.35);letter-spacing:.5px}
+.layout{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto;padding:0 24px}
+nav.toc{position:sticky;top:64px;width:272px;flex-shrink:0;padding:24px 16px 24px 0;max-height:calc(100vh - 64px);overflow-y:auto}
+nav.toc::-webkit-scrollbar{width:5px}nav.toc::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.toc .grp{margin-bottom:14px}
+.toc .grp-h{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:1.5px;text-transform:uppercase;padding:0 12px;margin-bottom:6px}
+.toc a{display:block;padding:7px 12px;font-size:13.5px;color:var(--ink2);text-decoration:none;border-radius:8px;transition:.15s;border-left:2px solid transparent;line-height:1.4}
+.toc a:hover{background:#eef3fb;color:var(--brand)}
+.toc a.active{background:linear-gradient(90deg,rgba(99,102,241,.10),transparent);color:var(--ai1);font-weight:700;border-left-color:var(--ai1)}
+.toc a .num{display:inline-block;width:18px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.toc a.active .num{color:var(--ai1)}
+main{flex:1;min-width:0;padding:28px 0 28px 32px;max-width:880px}
+section.module{margin-bottom:52px;scroll-margin-top:80px}
+.cover{padding:48px 0 36px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.cover .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--ai1);background:rgba(99,102,241,.1);padding:5px 14px;border-radius:20px;margin-bottom:18px}
+.cover h1{font-size:38px;font-weight:900;letter-spacing:-.5px;line-height:1.2;background:linear-gradient(135deg,#0f1f3a 30%,var(--ai1) 70%,var(--ai2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+.cover .sub{font-size:16px;color:var(--ink2);max-width:620px;margin-bottom:20px}
+.cover .meta{display:flex;gap:24px;flex-wrap:wrap;color:var(--ink3);font-size:13px}
+.cover .meta b{color:var(--ink2);font-weight:600}
+.mod-head{display:flex;align-items:center;gap:14px;margin-bottom:6px;padding-bottom:18px;border-bottom:2px solid var(--line)}
+.mod-head .idx{font-size:13px;font-weight:800;color:#fff;background:var(--grad-brand);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(11,61,145,.25);flex-shrink:0}
+.mod-head h2{font-size:25px;font-weight:800;color:var(--ink);letter-spacing:-.3px;flex:1}
+.mod-head .ai-tag{font-size:11px;font-weight:800;color:#fff;background:var(--grad-ai);padding:4px 11px;border-radius:20px;letter-spacing:.5px;box-shadow:0 4px 10px rgba(99,102,241,.3)}
+.block{margin-top:22px}
+.block-h{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--ink3);text-transform:uppercase;margin-bottom:12px}
+.block-h::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--grad-ai)}
+.value-card{background:linear-gradient(135deg,#eef2ff,#f5f0ff);border:1px solid #e0e3ff;border-radius:var(--radius);padding:18px 20px;font-size:15px;color:#3730a3;line-height:1.75}
+.value-card b{color:var(--ai1)}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 4px 52px;margin-bottom:26px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--grad-brand);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(11,61,145,.28)}
+ol.steps>li .stxt{font-size:15px;color:var(--ink);padding-top:5px}
+ol.steps>li .stxt b{color:var(--brand)}
+ol.steps>li .stxt .k{display:inline-block;background:#eef3fb;color:var(--brand);padding:1px 8px;border-radius:6px;font-size:13.5px;font-weight:600;margin:0 2px}
+.callout{background:#ecfeff;border:1px solid #a5f3fc;border-radius:var(--radius);padding:14px 18px;font-size:14px;color:#155e75;margin:14px 0}
+.callout.warn{background:#fef3c7;border-color:#fcd34b;color:#78350f}
+.callout b{color:inherit}
+.foot{text-align:center;color:var(--ink3);font-size:12.5px;padding:30px 0 40px;border-top:1px solid var(--line);margin-top:20px}
+
+/* ===== 为命令行教程扩展的组件 ===== */
+pre.cmd{
+  background:#0f1f3a;color:#dbe4f0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:13px;line-height:1.75;
+  padding:16px 18px;border-radius:10px;
+  overflow-x:auto;margin:10px 0 0;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(255,255,255,.07);
+  position:relative;
+}
+pre.cmd::before{content:"● ● ●";position:absolute;top:7px;right:14px;font-size:9px;color:#475569;letter-spacing:3px}
+pre.cmd .c{color:#64748b}
+pre.cmd .p{color:#7dd3fc}
+pre.cmd .ok{color:#86efac}
+pre.cmd .v{color:#fcd34d}
+pre.cmd .win{color:#f0abfc}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#eef3fb;color:var(--brand);padding:1px 6px;border-radius:5px;font-size:12.5px;font-weight:600}
+.note{margin:10px 0 22px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--ink2);line-height:1.85}
+.note .row{margin:2px 0}
+.note .nb{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:5px;margin-right:8px;letter-spacing:.5px;vertical-align:1px}
+.note .nb.w{color:var(--brand2);background:rgba(8,145,178,.12)}
+.note .nb.f{color:var(--ai1);background:rgba(99,102,241,.12)}
+.note .nb.x{color:var(--warn2);background:rgba(239,68,68,.12)}
+table{width:100%;border-collapse:collapse;margin:12px 0 4px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);font-size:13.5px}
+th{background:#eef3fb;color:var(--brand);text-align:left;padding:11px 14px;font-weight:700;font-size:13px;border-bottom:2px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;line-height:1.7}
+tr:last-child td{border-bottom:none}
+td code{font-size:12px}
+td b{color:var(--ink)}
+kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-size:12px;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+p.lead{font-size:14.5px;color:var(--ink2);line-height:1.8;margin:10px 0}
+@media(max-width:980px){
+  header.topbar{padding-left:24px}.layout{padding:0 16px}
+  nav.toc{display:none}main{padding-left:0}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar">
+  <div class="logo"><span class="mark">uv</span>PyLearn</div>
+  <span class="title">环境管理 · 操作手册</span>
+  <span class="badge-ai">自学版</span>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="grp">
+    <div class="grp-h">开篇</div>
+    <a href="#cover"><span class="num">·</span>封面</a>
+    <a href="#cognition"><span class="num">1</span>uv vs conda</a>
+  </div>
+  <div class="grp">
+    <div class="grp-h">安装与初始化</div>
+    <a href="#install"><span class="num">2</span>安装 uv</a>
+    <a href="#clean"><span class="num">3</span>清理残留</a>
+    <a href="#init"><span class="num">4</span>uv init</a>
+    <a href="#pin"><span class="num">5</span>python pin</a>
+  </div>
+  <div class="grp">
+    <div class="grp-h">依赖与运行</div>
+    <a href="#add"><span class="num">6</span>安装与工具</a>
+    <a href="#sync"><span class="num">7</span>uv sync</a>
+    <a href="#run"><span class="num">8</span>运行与调试</a>
+    <a href="#activate"><span class="num">9</span>手动激活</a>
+  </div>
+  <div class="grp">
+    <div class="grp-h">规范与参考</div>
+    <a href="#git"><span class="num">10</span>gitignore 红线</a>
+    <a href="#mirror"><span class="num">11</span>国内镜像</a>
+    <a href="#cheat"><span class="num">12</span>速查表</a>
+    <a href="#pyproject"><span class="num">13</span>pyproject 配置</a>
+    <a href="#cleanup"><span class="num">14</span>清理与磁盘</a>
+    <a href="#groups"><span class="num">15</span>PyLearn 分组</a>
+    <a href="#flow"><span class="num">·</span>实操顺序</a>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ 封面 ============ -->
+  <section id="cover" class="module">
+    <div class="cover">
+      <span class="eyebrow">ENVIRONMENT MANAGEMENT</span>
+      <h1>uv 环境管理<br>操作手册</h1>
+      <p class="sub">从零掌握 uv —— <b>Windows → Mac 迁移</b> · PyLearn 多模块项目的环境管理实战。每条命令标注「做什么 / 改了哪些文件 / 为什么 / Win↔Mac 差异」;依赖清单<b>来自实际扫描</b>,照着敲完就能跑代码。</p>
+      <div class="meta">
+        <span><b>版本</b> v1.1</span>
+        <span><b>Python</b> 3.11</span>
+        <span><b>适用</b> 自学上手 · 跨机复现</span>
+        <span><b>对应</b> 2.uv-环境管理.md</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 认知 ============ -->
+  <section id="cognition" class="module">
+    <div class="mod-head"><span class="idx">1</span><h2>先建立认知:uv 和 conda 差在哪</h2><span class="ai-tag">核心</span></div>
+    <div class="block">
+      <div class="block-h">一句话核心</div>
+      <div class="value-card">conda 是「<b>先建环境再装东西</b>」,uv 是「<b>声明你要什么,我帮你把环境配到一致</b>」。所以 uv 不容易乱——环境永远由 <code>pyproject.toml</code> + <code>uv.lock</code> 两个文本文件定义,git 一提交,新机器克隆下来 <code>uv sync</code> 就复原。</div>
+    </div>
+    <div class="block">
+      <div class="block-h">对比一览</div>
+      <table>
+        <tr><th>维度</th><th>conda / mamba</th><th>uv</th></tr>
+        <tr><td>环境描述</td><td><code>environment.yml</code>;<code>env export</code> 带平台 build string,<b>跨机基本不可用</b></td><td><code>pyproject.toml</code> + <code>uv.lock</code>;声明式,<b>一份 lock 跨 Win/Mac/Linux</b></td></tr>
+        <tr><td>Python 本体</td><td>conda 自带解释器</td><td>uv <b>托管下载</b>独立 Python(<code>uv python install</code>)</td></tr>
+        <tr><td>虚拟环境位置</td><td>散落在 <code>~/anaconda3/envs/</code></td><td>项目根的 <code>.venv/</code>,<b>跟项目走</b></td></tr>
+        <tr><td>运行方式</td><td>先 <code>conda activate</code> 再跑</td><td><code>uv run</code>,<b>自动同步、不用手动激活</b></td></tr>
+        <tr><td>速度</td><td>慢</td><td>极快(Rust)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 2 安装 ============ -->
+  <section id="install" class="module">
+    <div class="mod-head"><span class="idx">2</span><h2>安装 uv 本体</h2></div>
+    <p class="lead">先确认是否已装过(你的项目根曾有过 <code>uv.lock</code>,大概率装过):</p>
+<pre class="cmd"><span class="p">$</span> uv --version          <span class="c"># 有输出就跳过本节安装步骤</span>
+<span class="ok">uv 0.x.x</span>
+</pre>
+    <div class="block">
+      <div class="block-h">Mac(你现在)</div>
+<pre class="cmd"><span class="p">$</span> brew install uv       <span class="c"># 推荐:好升级,brew upgrade uv</span>
+<span class="c"># 或用官方脚本(不依赖 brew):</span>
+<span class="c"># curl -LsSf https://astral.sh/uv/install.sh | sh</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">装哪了</span>brew 装在 <code>/opt/homebrew/bin/uv</code>(Apple Silicon)或 <code>/usr/local/bin/uv</code>(Intel);脚本装在 <code>~/.local/bin/uv</code>。</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-h">Windows 对照(以后换机用)</div>
+<pre class="cmd"><span class="win">PS&gt;</span> winget install astral-sh.uv
+<span class="c"># 或:powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</span>
+</pre>
+      <div class="callout">💡 <b>关键</b>:Mac 用 brew / curl,Win 用 winget / PowerShell 脚本——但装好之后 <b>所有 uv 命令在两个系统完全一样</b>,这正是 uv 的优势。</div>
+    </div>
+  </section>
+
+  <!-- ============ 3 清理 ============ -->
+  <section id="clean" class="module">
+    <div class="mod-head"><span class="idx">3</span><h2>准备:清理已有的 uv 残留</h2></div>
+    <p class="lead">你的项目根<b>已经有一次 uv init 的残留</b>(之前误操作留下的)。为了让「从 init 开始」的流程干净,先清掉它们——<b>全是 uv 自动生成的默认产物,删掉零损失</b>(<code>main.py</code> 只是 <code>print("Hello from pylearn!")</code> 示例)。</p>
+    <div class="block">
+      <div class="block-h">先确认在项目根</div>
+<pre class="cmd"><span class="p">$</span> pwd                   <span class="c"># 应该是 .../PyLearn</span>
+<span class="p">$</span> ls -la                <span class="c"># 看到 pyproject.toml / uv.lock / .venv / .python-version / main.py</span>
+</pre>
+    </div>
+    <div class="block">
+      <div class="block-h">逐个删除(每删一个都可以 ls 看变化)</div>
+<pre class="cmd"><span class="p">$</span> rm -rf .venv          <span class="c"># 删虚拟环境目录(几百 MB,最大那个)</span>
+<span class="p">$</span> rm uv.lock            <span class="c"># 删锁文件(init/add 会重新生成)</span>
+<span class="p">$</span> rm pyproject.toml     <span class="c"># 删项目描述文件(init 会重新生成)</span>
+<span class="p">$</span> rm main.py            <span class="c"># 删 uv 生成的示例脚本(不是你的代码)</span>
+<span class="p">$</span> rm .python-version    <span class="c"># 删 Python 版本标记(pin 步骤会重新生成)</span>
+</pre>
+      <div class="callout warn">⚠ <b>不要删</b>:<code>.gitignore</code>(你自己写的规则)、<code>.git/</code>、所有数字编号的模块目录(<code>1.基础</code>、<code>21.numpy-pandas</code>…)、<code>README.md</code>。<br><b>Win 对照</b>:<code>rmdir /s /q .venv</code>、<code>del uv.lock</code>、<code>del pyproject.toml</code>、<code>del main.py</code>、<code>del .python-version</code>。</div>
+    </div>
+    <div class="value-card">清理完,项目根应该是「<b>只有你的代码和 .git,没有任何 uv 痕迹</b>」的干净状态——这就是起点。</div>
+  </section>
+
+  <!-- ============ 4 init ============ -->
+  <section id="init" class="module">
+    <div class="mod-head"><span class="idx">4</span><h2>uv init —— 初始化项目</h2></div>
+<pre class="cmd"><span class="p">$</span> uv init --name pylearn --python 3.11
+</pre>
+    <div class="note">
+      <div class="row"><span class="nb w">做什么</span>把当前目录变成一个 uv 项目(应用模式,默认生成可执行入口)。</div>
+      <div class="row"><span class="nb f">改了哪些文件</span></div>
+      <div class="row" style="padding-left:6px">· <code>pyproject.toml</code> —— 项目描述,<code>name="pylearn"</code>、<code>requires-python="&gt;=3.11"</code>、空 <code>dependencies=[]</code>。<b>整个环境的「源头」</b>。</div>
+      <div class="row" style="padding-left:6px">· <code>.python-version</code> —— 一行 <code>3.11</code>,告诉 uv「这个项目固定用 Python 3.11」。</div>
+      <div class="row" style="padding-left:6px">· <code>main.py</code> —— 又生成了一个示例入口(待会可删或改成你的)。</div>
+      <div class="row" style="padding-left:6px">· <code>README.md</code> —— 若不存在会生成一个默认的。</div>
+      <div class="row" style="padding-left:6px">· <code>.gitignore</code> —— uv 追加 <code>.venv/</code>、<code>__pycache__/</code> 等忽略规则(<b>防止 .venv 进 git 的机制</b>)。</div>
+      <div class="row"><span class="nb w">为什么</span><code>--python 3.11</code>:PyLearn 要用 numpy2.x / torch / tensorflow,3.11 是当前生态最稳的版本。不写的话 uv 会用系统默认 Python,跨机可能不一致。</div>
+      <div class="row"><span class="nb x">注意</span>此时<b>还没有 .venv、还没装任何包</b>。init 只写文件,不下载东西。</div>
+    </div>
+    <div class="callout">💡 打开 <code>pyproject.toml</code> 看一眼,理解它就是「我想拥有什么环境」的<b>纯文本声明</b>。</div>
+  </section>
+
+  <!-- ============ 5 pin ============ -->
+  <section id="pin" class="module">
+    <div class="mod-head"><span class="idx">5</span><h2>uv python pin —— 锁定 Python 版本</h2></div>
+<pre class="cmd"><span class="p">$</span> uv python pin 3.11       <span class="c"># 已在 init 时生成,这里可再确认/修改</span>
+<span class="p">$</span> uv python list            <span class="c"># 看本机有哪些可用 Python(含 uv 托管的、系统的)</span>
+</pre>
+    <div class="note">
+      <div class="row"><span class="nb w">做什么</span>把 <code>.python-version</code> 写成 <code>3.11</code>。</div>
+      <div class="row"><span class="nb f">为什么重要</span>以后在<b>任何一台新电脑</b>克隆这个项目,uv 读到 <code>.python-version</code> 就知道「要用 3.11」,没有的话会自动 <code>uv python install</code> 下载——<b>你再也不用手动装 Python</b>。</div>
+      <div class="row"><span class="nb w">托管的 Python 放哪</span>Mac 在 <code>~/.local/share/uv/python/</code>,Win 在 <code>%APPDATA%\uv\python\</code>。和系统 Python 完全隔离,删了重装无所谓。</div>
+    </div>
+  </section>
+
+  <!-- ============ 6 add ============ -->
+  <section id="add" class="module">
+    <div class="mod-head"><span class="idx">6</span><h2>安装依赖与工具 —— uv add / uv tool / uvx</h2><span class="ai-tag">重点</span></div>
+
+    <div class="block">
+      <div class="block-h">6.1 加默认依赖(跨模块共用、轻量的)</div>
+<pre class="cmd"><span class="p">$</span> uv add numpy pandas
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>把 numpy、pandas 加到 <code>[project.dependencies]</code>,同时做三件事:</div>
+        <div class="row" style="padding-left:6px">① 自动创建 <code>.venv/</code>(你第一次看到它出现);</div>
+        <div class="row" style="padding-left:6px">② 下载安装到 <code>.venv/lib/python3.11/site-packages/</code>(Win 是 <code>.venv\Lib\site-packages\</code>);</div>
+        <div class="row" style="padding-left:6px">③ 生成/更新 <code>uv.lock</code>。</div>
+        <div class="row"><span class="nb f">改了哪些文件</span><code>pyproject.toml</code>(多两行依赖)、<code>uv.lock</code>(记录精确版本 + 跨平台哈希)、<code>.venv/</code>(新建)。</div>
+        <div class="row"><span class="nb f">为什么默认只放这两个</span>numpy/pandas 是<b>跨多个模块共用且轻量</b>的(21/22/23/face 都用);其余重型库(sklearn / torch / tensorflow …)放进<b>依赖组</b>(见 6.2),按需装,避免一上来拉几个 GB。</div>
+        <div class="row"><span class="nb w">为什么不污染全局</span>包装在 <code>.venv</code> 里,系统 Python 一点没动。<b>环境跟项目走,删项目 = 删环境</b>。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">6.2 加「依赖组」(按 PyLearn 实际 import 扫描得出)</div>
+      <p class="lead">下面每组都<b>扫描了你各模块实际用到的第三方包</b>(.py 的 AST import + 6 个 notebook + face 的 requirements.txt),没有「等等」。照着敲完,对应模块就能跑。重型库放进<b>可选组</b>,需要时才装:</p>
+<pre class="cmd"><span class="c"># web 组:1.基础 的数据库 + 3.flask(setuptools 给 setup.py 打包教学用)</span>
+<span class="p">$</span> uv add --group web flask PyMySQL SQLAlchemy setuptools
+
+<span class="c"># game 组:2.game</span>
+<span class="p">$</span> uv add --group game pygame
+
+<span class="c"># ml 组:22.机器学习(.py 脚本)</span>
+<span class="p">$</span> uv add --group ml scikit-learn matplotlib jieba joblib tensorflow
+
+<span class="c"># dl 组:23.深度学习(torch 和 tensorflow 两个框架都用)</span>
+<span class="p">$</span> uv add --group dl torch torchvision torchsummary transformers datasets matplotlib pillow tensorflow
+
+<span class="c"># stats 组:24.基础算法 + 28.基础算法二(全是 notebook,经典统计 ML)</span>
+<span class="p">$</span> uv add --group stats scikit-learn matplotlib scipy seaborn imbalanced-learn pydotplus
+
+<span class="c"># jupyter 组:跑 6 个 .ipynb notebook 必备</span>
+<span class="p">$</span> uv add --group jupyter jupyterlab ipykernel
+
+<span class="c"># face 组:face 服务(按 face/.../requirements.txt,最重最特殊)</span>
+<span class="p">$</span> uv add --group face fastapi uvicorn opencv-python-headless insightface onnxruntime faiss-cpu PyMySQL python-multipart
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>这些包<b>不进</b>默认 dependencies,而是进 <code>pyproject.toml</code> 的 <code>[dependency-groups]</code> 区块(PEP 735 标准)。</div>
+        <div class="row"><span class="nb f">为什么这样分</span>新机器先 <code>uv sync</code> 只拿 numpy/pandas(秒装);要跑哪个模块再 <code>uv sync --group 对应组</code>。<b>按需安装,环境清爽,磁盘不膨胀</b>。</div>
+        <div class="row"><span class="nb x">注意</span>face 组用 <code>opencv-python-headless</code>(无 GUI 服务版,提供 cv2);<code>pydotplus</code> 画决策树还要系统装 graphviz(见 <b>第 15 节</b>坑表)。</div>
+        <div class="row"><span class="nb w">不必全装</span>你暂时用不到的组(比如 face)可以先不 add,以后需要再补——<code>uv add</code> 随时能加。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">6.3 加开发依赖(dev 组)</div>
+<pre class="cmd"><span class="p">$</span> uv add --dev ruff        <span class="c"># 等价于 uv add --group dev ruff</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb f">dev 是什么</span><code>--dev</code> 是 <code>--group dev</code> 的简写,把包加进 <code>dev</code> 组。</div>
+        <div class="row"><span class="nb w">dev 的特殊性</span>它是 uv <b>唯一的内置默认组</b> —— <code>uv sync</code>(无论你带不带 <code>--group ml</code>)<b>都会自动装 dev 组</b>;而 web / ml / dl 这些组必须 <code>--group</code> 才装。详见 <b>第 13.3 节</b>。</div>
+        <div class="row"><span class="nb w">为什么开发工具放这里</span>ruff 这类 lint / 格式化工具<b>所有模块都要用</b>,放 dev 组能「一处定义、所有 sync 场景自动就位」。若放进 ml 组,跑 dl / stats 时就没有 ruff 了。</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-h">6.4 全局命令行工具(uv tool)</div>
+      <p class="lead">前面 <code>uv add</code> 都是装进<b>项目</b>。但有些工具是「<b>和项目无关、哪都用</b>」的纯命令行工具(终端敲命令,不 import 到代码里)——用 <code>uv tool</code> 全局装,每个工具一个独立隔离 venv,命令暴露到 PATH。</p>
+<pre class="cmd"><span class="p">$</span> uv tool install ruff       <span class="c"># 全局装 ruff,独立隔离 venv</span>
+<span class="p">$</span> uv tool list                <span class="c"># 看装了哪些工具</span>
+<span class="p">$</span> uv tool upgrade --all       <span class="c"># 全部升级</span>
+<span class="p">$</span> uv tool uninstall ruff       <span class="c"># 卸载</span>
+<span class="p">$</span> uv tool dir                 <span class="c"># 工具装在哪(~/.local/share/uv/tools/)</span>
+</pre>
+      <table>
+        <tr><th>常用全局工具(推荐)</th><th>作用</th></tr>
+        <tr><td><code>ruff</code></td><td>lint + 格式化,极快(取代 black / flake8 / isort)</td></tr>
+        <tr><td><code>httpie</code></td><td>命令行发 HTTP 请求(curl 的友好版,命令是 <code>http</code>)</td></tr>
+        <tr><td><code>pgcli</code> / <code>mycli</code></td><td>终端连 PostgreSQL / MySQL(带自动补全)</td></tr>
+        <tr><td><code>glances</code></td><td>系统资源监控(top 的豪华版)</td></tr>
+        <tr><td><code>yt-dlp</code></td><td>下载视频</td></tr>
+      </table>
+      <div class="note">
+        <div class="row"><span class="nb x">为什么不用 pip install 全局</span>那样会污染系统 Python、和别的工具版本打架。<code>uv tool</code> 每个工具独立隔离,互不冲突,也不进你项目的 <code>.venv</code>。</div>
+        <div class="row"><span class="nb x">notebook 工具别用 uv tool</span><code>jupyter</code> / <code>marimo</code> 装这里会让 notebook 访问不到项目依赖,必须装进项目(见 6.6)。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">6.5 临时运行,不安装(uvx)</div>
+      <p class="lead"><code>uvx</code> = <code>uv tool run</code>,<b>一次性运行某工具,不装到系统</b>(类似 Node 的 <code>npx</code>)。适合偶尔用一次、试新工具、不想留东西。</p>
+<pre class="cmd"><span class="p">$</span> uvx ruff check .           <span class="c"># 临时用 ruff 检查,跑完不留</span>
+<span class="p">$</span> uvx cowsay "hello"          <span class="c"># 玩一下,不装</span>
+<span class="p">$</span> uvx marimo edit             <span class="c"># 临时体验 marimo(但不带项目包)</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">和 uv tool 的区别</span><code>uv tool install</code> 装下来长期用;<code>uvx</code> 用完即走、不留下。</div>
+        <div class="row"><span class="nb x">注意</span><code>uvx</code> 跑的工具在隔离环境,<b>访问不到项目 <code>.venv</code> 的包</b>。要让临时工具用项目包,用 <code>uv run --with ruff ...</code>(在项目环境基础上临时加)。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">6.6 决策指南:东西该装哪(uv / uv tool / uvx 区别)</div>
+      <p class="lead">先澄清一个误解:<code>uv</code> 本身是<b>工具的大伞</b>,<code>add</code> / <code>tool</code> / <code>uvx</code> 都是它的子命令,对应不同安装场景。按「你要装的东西是什么」对号入座:</p>
+      <table>
+        <tr><th>子命令</th><th>装哪</th><th>适合</th><th>留下吗</th></tr>
+        <tr><td><code>uv add</code></td><td>项目 <code>.venv</code></td><td>代码 <b>import</b> 的库、<b>notebook 工具</b>(jupyter / marimo)</td><td>留(进 pyproject)</td></tr>
+        <tr><td><code>uv tool install</code></td><td>全局隔离 venv</td><td><b>纯命令行工具</b>(ruff / httpie),不依赖项目包</td><td>留(全局可用)</td></tr>
+        <tr><td><code>uvx</code></td><td>临时环境</td><td><b>用一次就走</b>、试新</td><td>不留</td></tr>
+      </table>
+      <div class="note">
+        <div class="row"><span class="nb x">为什么不全局 pip install</span>全局只有一个 Python、一套依赖,多项目需求不同必冲突(项目 A 要 numpy 1.x、项目 B 要 2.x);而且 jupyter 装全局后 notebook 只认全局依赖,没法为项目切换——<b>这正是 conda 时代「环境一团糟」的根源</b>。</div>
+        <div class="row"><span class="nb f">多项目都装同一个库会浪费吗</span><b>几乎不浪费</b>。wheel 只下载一次(存在 cache 母本),各项目 <code>.venv</code> 通过 hardlink / clonefile 共享同一份数据块,几乎不额外占盘。代价≈0,换来每个项目独立依赖、永不冲突。</div>
+        <div class="row"><span class="nb w">口诀</span><b>notebook 和库都跟项目走(<code>uv add</code>);只有「终端敲完就走、不吃项目包」的纯工具才 <code>uv tool</code></b>。</div>
+      </div>
+    </div>
+
+    <div class="callout">💡 <b>Win/Mac 差异</b>:<code>uv add</code> / <code>uv tool</code> / <code>uvx</code> 在两个系统命令完全一致。差异只在 <code>.venv</code> 里包的目录名(<code>lib</code> vs <code>Lib</code>)。</div>
+  </section>
+
+  <!-- ============ 7 sync ============ -->
+  <section id="sync" class="module">
+    <div class="mod-head"><span class="idx">7</span><h2>uv sync —— 同步环境(跨机复原的灵魂)</h2></div>
+<pre class="cmd"><span class="p">$</span> uv sync                  <span class="c"># 只装默认 dependencies + dev 组</span>
+<span class="p">$</span> uv sync --group ml       <span class="c"># 额外装 ml 组</span>
+<span class="p">$</span> uv sync --all-groups     <span class="c"># 把所有组全装上(disk 够时)</span>
+</pre>
+    <div class="note">
+      <div class="row"><span class="nb w">做什么</span>读 <code>pyproject.toml</code> + <code>uv.lock</code>,把 <code>.venv</code> 调整到<b>和锁文件完全一致</b>——缺的装上,多的删掉。</div>
+      <div class="row"><span class="nb f">核心价值</span><b>跨机迁移的关键</b>。新买一台 Mac,<code>git clone</code> 后一句 <code>uv sync</code>,环境就和你现在一模一样。对比 conda 时代 <code>mamba env create -f xxx.yml</code> 还经常跨平台失败——<code>uv.lock</code> 是声明式的,天然跨平台。</div>
+      <div class="row"><span class="nb w">--group 行为</span><code>uv sync</code> 默认包含 <code>dev</code> 组;<code>--group ml</code> 在默认基础上<b>额外</b>加 ml;只想装某个组、不要默认依赖用 <code>uv sync --only-group ml</code>。</div>
+      <div class="row"><span class="nb f">改了哪些文件</span>只动 <code>.venv/</code>(增删包)。<code>pyproject.toml</code> 和 <code>uv.lock</code> 不变。</div>
+    </div>
+    <div class="value-card">体会一下:<code>uv.lock</code> 提交进 git 后,<code>.venv</code> 就是「可随时重建」的——所以 <code>.venv</code> <b>永远不进 git</b>,它只是 lock 文件在你机器上的「实例化」。</div>
+  </section>
+
+  <!-- ============ 8 运行与调试 ============ -->
+  <section id="run" class="module">
+    <div class="mod-head"><span class="idx">8</span><h2>运行与调试 —— uv run / VSCode / PyCharm</h2><span class="ai-tag">高频</span></div>
+
+    <div class="block">
+      <div class="block-h">8.1 命令行运行:uv run(不用 activate)</div>
+<pre class="cmd"><span class="p">$</span> uv run python 21.numpy-pandas/numpyTest.py        <span class="c"># 自动确保 .venv 同步后运行</span>
+<span class="p">$</span> uv run --group ml python 22.机器学习/xxx.py        <span class="c"># 临时带上 ml 组的依赖来跑</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>在 <code>.venv</code> 里执行命令,<b>运行前自动 sync</b>(缺包会自动补)。</div>
+        <div class="row"><span class="nb f">最大便利</span>conda 时代你得先 <code>conda activate</code>,忘了激活就 <code>ModuleNotFoundError</code>。uv 时代<b>命令行永远 <code>uv run</code> 开头</b>。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">8.2 第一步:在 IDE 里选好解释器(一次性)</div>
+      <p class="lead">IDE 调试用的是 <code>.venv</code> 里的 Python,选一次,以后所有文件共用。Mac 选 <code>.venv/bin/python</code>,Win 选 <code>.venv\Scripts\python.exe</code>。</p>
+      <table>
+        <tr><th>IDE</th><th>怎么选</th></tr>
+        <tr><td><b>VSCode</b></td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>(Win 是 <kbd>Ctrl</kbd>) → 输入 <span class="k" style="display:inline-block;background:#eef3fb;color:var(--brand);padding:1px 8px;border-radius:6px;font-size:13.5px;font-weight:600">Python: Select Interpreter</span> → 选带 <code>.venv</code> 的那个。<b>状态栏右下角</b>也显示当前解释器,点它可切换。</td></tr>
+        <tr><td><b>PyCharm</b></td><td><code>Settings → Project: PyLearn → Python Interpreter</code> → <b>Add Interpreter → Add Local</b> → Existing → 选 <code>.venv/bin/python</code>。<b>2024.2+ 会自动识别 uv 项目</b>,打开就提示用 <code>.venv</code>。</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">8.3 VSCode 调试:F5 直接调试当前文件</div>
+      <p class="lead">在项目根建 <code>.vscode/launch.json</code>,贴下面这段(干净可复制)。然后打开任意 <code>.py</code> 按 <kbd>F5</kbd> 即可调试——断点、变量、调用栈全可用。</p>
+<pre class="cmd"><span class="c"># .vscode/launch.json</span>
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "调试当前文件",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "cwd": "${fileDirname}",
+      "justMyCode": true
+    }
+  ]
+}
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb f">program: ${file}</span>调试当前打开的文件;要固定调试某文件就改成它的路径。</div>
+        <div class="row"><span class="nb x">cwd: ${fileDirname}</span><b>必须有</b>。工作目录设为文件所在目录,相对路径(读 csv、加载模型)才不报错——你之前踩过的坑。</div>
+        <div class="row"><span class="nb w">type: debugpy</span>新版 Python 扩展用 <code>debugpy</code>;旧版(&lt; 2024.4)填 <code>"python"</code>。</div>
+        <div class="row"><span class="nb w">justMyCode: true</span>只调试自己的代码,不单步进第三方库(排查库源码时改 <code>false</code>)。</div>
+        <div class="row"><span class="nb f">要传命令行参数</span>加 <code>"args": ["--epochs", "10"]</code>。</div>
+      </div>
+      <div class="callout warn">⚠ <b>调试别用 <code>uv run</code></b>。<code>uv run</code> 拉起的是子进程,调试器(debugpy)拿不到断点。<b>调试时让 VSCode 直接用 <code>.venv</code> 解释器跑</b>(8.2 选的那个);命令行运行才用 <code>uv run</code>。</div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">8.4 PyCharm 调试</div>
+      <table>
+        <tr><th>步骤</th><th>操作</th></tr>
+        <tr><td>1. 新建配置</td><td>右上角运行按钮旁下拉 → <b>Edit Configurations</b> → 点 <b>+</b> → 选 <b>Python</b></td></tr>
+        <tr><td>2. Script path</td><td>指向要调试的文件(或选 <b>Module name</b> 跑模块)</td></tr>
+        <tr><td>3. Working directory</td><td>设成<b>文件所在目录</b>(对应 VSCode 的 <code>cwd: ${fileDirname}</code>)</td></tr>
+        <tr><td>4. Python interpreter</td><td>选 <code>.venv</code> 那个(8.2 已加)</td></tr>
+        <tr><td>5. 调试</td><td>打开文件 → 右键 → <b>Debug 'xxx'</b>;或点行号旁下断点再点虫子图标</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">8.5 多组怎么选?(核心:组不在 IDE 里选,在 sync 时定)</div>
+      <p class="lead">关键认知:<b>解释器只有一个 <code>.venv</code>,它里面装了哪些包由你最近一次 <code>uv sync</code> 决定</b>。所以「用哪个组」不是在 IDE 里选,而是 sync 时决定 venv 内容,IDE 只是读这个 <code>.venv</code>。</p>
+      <table>
+        <tr><th>策略</th><th>做法</th><th>适合</th></tr>
+        <tr><td><b style="color:var(--ai1)">A. 省心(推荐)</b></td><td><code>uv sync --all-groups</code>,或排除 face:<code>uv sync --all-groups --no-group face</code>。一个 venv 装全,IDE 选一次解释器,<b>任何文件直接 F5</b></td><td>磁盘够、想随时切模块学习</td></tr>
+        <tr><td><b>B. 省磁盘</b></td><td>按主攻模块 <code>uv sync --group ml</code>,换模块重新 sync。IDE 解释器<b>不用改</b>,venv 内容自动换</td><td>磁盘紧张、一次只啃一个模块</td></tr>
+        <tr><td><b>C. face 单独</b></td><td>face 组(onnxruntime/insightface)大且特殊,需要时再 <code>uv sync --group face</code> 加进同一 venv</td><td>避免一上来拉几个 GB</td></tr>
+      </table>
+<pre class="cmd"><span class="c"># 查看当前 .venv 到底装了哪些包(确认组是否已装)</span>
+<span class="p">$</span> uv pip list
+<span class="c"># 学习期最省心的组合:装除 face 外的所有组</span>
+<span class="p">$</span> uv sync --all-groups --no-group face
+</pre>
+      <div class="callout">💡 <b>学习项目推荐策略 A</b>:一句 <code>uv sync --all-groups --no-group face</code>,VSCode / PyCharm 选一次 <code>.venv</code> 解释器,之后 <b>1.基础 / 21 / 22 / 23 / 24 / 28 / 3.flask 任何文件 F5 直接调试</b>,不用再管组。要碰 face 再单独 sync。</div>
+    </div>
+  </section>
+
+  <!-- ============ 9 activate ============ -->
+  <section id="activate" class="module">
+    <div class="mod-head"><span class="idx">9</span><h2>手动激活虚拟环境(可选)</h2></div>
+    <p class="lead">uv 不推荐手动激活(用 <code>uv run</code> 更好),但有时第三方工具需要。<b>这是 Win 和 Mac 差异最大的地方</b>:</p>
+<pre class="cmd"><span class="c"># Mac / Linux(zsh、bash 都这样)</span>
+<span class="p">$</span> source .venv/bin/activate          <span class="c"># 激活,提示符前会出现 (.venv)</span>
+<span class="p">$</span> deactivate                         <span class="c"># 退出</span>
+
+<span class="win"># Windows - CMD</span>
+<span class="win">&gt;</span> .venv\Scripts\activate.bat
+<span class="win"># Windows - PowerShell</span>
+<span class="win">PS&gt;</span> .venv\Scripts\Activate.ps1
+</pre>
+    <div class="callout warn">⚠ <b>差异根源</b>:Mac 的激活脚本在 <code>.venv/bin/</code>,Win 在 <code>.venv\Scripts\</code>。你从 Win 过来会习惯找 <code>Scripts</code>,Mac 要找 <code>bin</code>——记住这一条就够。</div>
+  </section>
+
+  <!-- ============ 10 git ============ -->
+  <section id="git" class="module">
+    <div class="mod-head"><span class="idx">10</span><h2>.gitignore 与 uv.lock 的提交红线</h2><span class="ai-tag">防乱</span></div>
+    <table>
+      <tr><th>文件</th><th>是否提交 git</th><th>原因</th></tr>
+      <tr><td><code>pyproject.toml</code></td><td><b style="color:#16a34a">✅ 提交</b></td><td>环境的声明,团队/新机都要看</td></tr>
+      <tr><td><code>uv.lock</code></td><td><b style="color:#16a34a">✅ 提交</b></td><td>精确版本锁,跨机复现的依据</td></tr>
+      <tr><td><code>.python-version</code></td><td><b style="color:#16a34a">✅ 提交</b></td><td>锁定 Python 版本</td></tr>
+      <tr><td><code>.venv/</code></td><td><b style="color:var(--warn2)">❌ 绝不提交</b></td><td>几百 MB,可由 lock 重建,提交了就是灾难</td></tr>
+    </table>
+    <div class="block">
+      <div class="block-h">检查你的 .gitignore 必须有 .venv(你当前这份漏了)</div>
+<pre class="cmd"><span class="p">$</span> grep .venv .gitignore || echo ".venv/" &gt;&gt; .gitignore   <span class="c"># 没有就追加一行 .venv/</span>
+</pre>
+      <div class="callout warn">⚠ <b>为什么这是「不乱」的底线</b>:<code>.venv</code> 是平台相关的二进制,提交进 git 会让仓库膨胀几百 MB,而且跨平台冲突。<b>lock 文件才是该进 git 的</b>。如果之前误提交过,用 <code>git rm -r --cached .venv</code> 从索引移除(不删本地文件)。</div>
+    </div>
+  </section>
+
+  <!-- ============ 11 mirror ============ -->
+  <section id="mirror" class="module">
+    <div class="mod-head"><span class="idx">11</span><h2>(可选)国内镜像加速</h2></div>
+    <p class="lead">uv 下载 PyPI 包和 Python 本体都可走国内镜像,两种方式:</p>
+    <div class="block">
+      <div class="block-h">方式一:环境变量(临时)</div>
+<pre class="cmd"><span class="p">$</span> export UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+</pre>
+    </div>
+    <div class="block">
+      <div class="block-h">方式二:写进配置(永久)</div>
+      <p class="lead">Mac 配置文件 <code>~/.config/uv/uv.toml</code>(Win:<code>%APPDATA%\uv\uv.toml</code>):</p>
+<pre class="cmd"><span class="c"># ~/.config/uv/uv.toml</span>
+[[index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+</pre>
+      <div class="callout">💡 <b>注意</b>:配置是<b>机器级</b>的,不进项目,所以<b>不会影响 <code>uv.lock</code> 的跨平台一致性</b>。</div>
+    </div>
+  </section>
+
+  <!-- ============ 12 速查表 ============ -->
+  <section id="cheat" class="module">
+    <div class="mod-head"><span class="idx">12</span><h2>常用命令速查表</h2></div>
+
+    <div class="block">
+      <div class="block-h">项目与 Python</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>uv init --name X --python 3.11</code></td><td>初始化项目</td></tr>
+        <tr><td><code>uv python pin 3.11</code></td><td>锁定项目 Python 版本(写 .python-version)</td></tr>
+        <tr><td><code>uv python list</code></td><td>查看本机可用 Python(含 uv 托管的)</td></tr>
+        <tr><td><code>uv python install 3.11</code></td><td>下载托管 Python</td></tr>
+        <tr><td><code>uv python uninstall 3.10</code></td><td>删除不再用的 Python 版本(省盘)</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">依赖管理</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>uv add numpy</code></td><td>加默认依赖(自动装进 .venv)</td></tr>
+        <tr><td><code>uv add --group ml sklearn</code></td><td>加到 ml 依赖组</td></tr>
+        <tr><td><code>uv add --dev ruff</code></td><td>加到 dev 组(<code>--dev</code> 是 <code>--group dev</code> 简写)</td></tr>
+        <tr><td><code>uv remove numpy</code></td><td>移除依赖</td></tr>
+        <tr><td><code>uv lock</code></td><td>只重新解析依赖、更新锁文件,不安装</td></tr>
+        <tr><td><code>uv tree</code></td><td>查看依赖树</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">同步与运行(组控制)</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>uv sync</code></td><td>按 lock 同步 .venv(<b>新机复原用这个</b>;默认装核心 + dev)</td></tr>
+        <tr><td><code>uv sync --group ml</code></td><td>额外装某组(在默认基础上加)</td></tr>
+        <tr><td><code>uv sync --all-groups</code></td><td>装全部组</td></tr>
+        <tr><td><code>uv sync --all-groups --no-group face</code></td><td>装全部但排除某组(避开重型组)</td></tr>
+        <tr><td><code>uv sync --only-group ml</code></td><td>只要某组(不要默认依赖和 dev)</td></tr>
+        <tr><td><code>uv run python x.py</code></td><td>在 .venv 中运行(自动同步)</td></tr>
+        <tr><td><code>uv run --group ml python x.py</code></td><td>带某组临时运行</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">全局工具 / 临时运行(详见第 6.4–6.5 节)</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>uv tool install ruff</code></td><td>全局装 CLI 工具(每个独立隔离 venv)</td></tr>
+        <tr><td><code>uv tool list</code></td><td>查看已装的全局工具</td></tr>
+        <tr><td><code>uv tool upgrade --all</code></td><td>升级全部全局工具</td></tr>
+        <tr><td><code>uv tool uninstall ruff</code></td><td>卸载全局工具</td></tr>
+        <tr><td><code>uvx ruff check .</code></td><td>临时运行,不安装(= <code>uv tool run</code>)</td></tr>
+        <tr><td><code>uv run --with ruff ...</code></td><td>临时带某工具跑在项目环境(能访问项目包)</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">查询</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>uv pip list</code></td><td>列出 .venv 已装包(兼容 pip 习惯)</td></tr>
+        <tr><td><code>uv cache dir</code></td><td>查看缓存位置(Mac 多为 ~/Library/Caches/uv)</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">清理 / 释放磁盘(详见第 14 节)</div>
+      <table>
+        <tr><th>命令</th><th>作用</th></tr>
+        <tr><td><code>rm -rf .venv</code></td><td>删项目环境(<code>uv sync</code> 可重建)</td></tr>
+        <tr><td><code>uv cache prune</code></td><td>清废弃/不可达缓存条目(安全,日常推荐)</td></tr>
+        <tr><td><code>uv cache clean</code></td><td>清空全部缓存(下次重下,释放最大)</td></tr>
+        <tr><td><code>uv cache clean torch</code></td><td>只清某个包的缓存</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 13 pyproject.toml 配置详解 ============ -->
+  <section id="pyproject" class="module">
+    <div class="mod-head"><span class="idx">13</span><h2>pyproject.toml 配置详解</h2><span class="ai-tag">配置</span></div>
+    <p class="lead"><code>pyproject.toml</code> 是整个环境的源头。和 uv 相关的配置分<b>三大区块</b>:<code>[project]</code>(Python 标准)、<code>[dependency-groups]</code>(PEP 735 组)、<code>[tool.uv]</code>(uv 专有 —— 你问的 <code>default-groups</code> 就在这里)。</p>
+
+    <div class="block">
+      <div class="block-h">13.1 三大区块总览</div>
+      <table>
+        <tr><th>区块</th><th>归属</th><th>作用</th></tr>
+        <tr><td><code>[project]</code></td><td>Python 标准(PEP 621)</td><td>项目元信息 + <b>默认必装依赖</b>(<code>dependencies</code>)</td></tr>
+        <tr><td><code>[dependency-groups]</code></td><td>Python 标准(PEP 735)</td><td><b>可选依赖组</b>,按需 <code>--group</code> 装</td></tr>
+        <tr><td><code>[tool.uv]</code></td><td>uv 专有</td><td>uv 行为开关:<code>default-groups</code>、<code>package</code>、镜像源等</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">13.2 [project] 常用字段</div>
+      <table>
+        <tr><th>字段</th><th>作用</th><th>示例</th></tr>
+        <tr><td><code>name</code></td><td>项目名(必填)</td><td><code>"pylearn"</code></td></tr>
+        <tr><td><code>version</code></td><td>版本号</td><td><code>"0.1.0"</code></td></tr>
+        <tr><td><code>requires-python</code></td><td>Python 版本约束,跨机一致的底线</td><td><code>"&gt;=3.11"</code></td></tr>
+        <tr><td><code>dependencies</code></td><td><b>默认必装</b>依赖(所有环境都装)</td><td><code>["numpy&gt;=2.0", "pandas&gt;=2.3"]</code></td></tr>
+        <tr><td><code>optional-dependencies</code></td><td>extras,随包发布的可选项(用 <code>--extra</code> 装,和组是<b>两套机制</b>)</td><td>见 13.4</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">13.3 [tool.uv] 重点:default-groups(你问的)</div>
+      <p class="lead">控制 <code>uv sync</code> <b>不带任何 <code>--group</code> 时,默认装哪些组</b>。这是让多组变省心的关键开关。</p>
+      <div class="callout">💡 <b>先记住一个结论:uv 的内置默认组只有 <code>dev</code> 一个,没有别的预设组</b>(不像 conda 有 base / defaults 等频道概念)。<code>dependencies</code> 虽然也默认装,但它是 <code>[project]</code> 的字段、<b>不叫组</b>。下面的 <code>default-groups</code> 就是用来配置「哪些组算默认」的,默认值 <code>["dev"]</code>。</div>
+<pre class="cmd"><span class="c"># pyproject.toml</span>
+[tool.uv]
+default-groups = ["dev", "ml"]     <span class="c"># uv sync 自动装 dev + ml</span>
+</pre>
+      <table>
+        <tr><th>写法</th><th>效果</th></tr>
+        <tr><td><b>不写</b>这个字段</td><td>默认值 = <code>["dev"]</code>。<code>uv sync</code> 只装 dependencies + dev 组</td></tr>
+        <tr><td><code>["dev", "ml", "dl"]</code></td><td><code>uv sync</code> 一次装齐 dev+ml+dl,<b>不用每次 --group</b></td></tr>
+        <tr><td><code>[]</code>(空列表)</td><td><code>uv sync</code> 只装 dependencies,<b>连 dev 都不装</b>(最极简)</td></tr>
+      </table>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>把你「几乎每次都要用」的组设进 <code>default-groups</code>,<code>uv sync</code> 一条命令就装齐;临时用的组再 <code>--group</code> 加。</div>
+        <div class="row"><span class="nb f">和 --group 的关系</span><code>--group X</code> 在 default 基础上<b>额外</b>加;<code>--all-groups</code> 装全部(忽略 default 限制);<code>--no-group dev</code> 临时排除;<code>--only-group X</code> 只要 X、不要默认依赖。</div>
+        <div class="row"><span class="nb x">注意</span>default-groups 写在 <code>pyproject.toml</code> 里、<b>会进 git</b>,影响所有机器/协作者的 <code>uv sync</code>。<b>单人学习项目随意设;团队项目别把重型组设成默认</b>(否则别人 clone 后一句 sync 拉几个 GB)。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">13.4 三种「可选依赖」机制别搞混(新手最晕)</div>
+      <table>
+        <tr><th>机制</th><th>位置</th><th>怎么装</th><th>适用</th></tr>
+        <tr><td><b>dependencies</b></td><td><code>[project]</code></td><td>默认必装</td><td>核心依赖</td></tr>
+        <tr><td><b>dependency-groups</b></td><td><code>[dependency-groups]</code></td><td><code>uv sync --group X</code></td><td><b>开发 / 学习场景</b>(不发包),PyLearn 用这个</td></tr>
+        <tr><td><b>extras</b></td><td><code>[project.optional-dependencies]</code></td><td><code>uv sync --extra X</code></td><td>随<b>包发布</b>的可选功能(如 <code>pip install pkg[ml]</code>)</td></tr>
+      </table>
+      <div class="callout">💡 <b>PyLearn 是学习项目(不发包),统一用 <code>[dependency-groups]</code></b> 就行,不用碰 extras。两者别混用,否则 <code>uv sync</code> 行为会让人困惑。</div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">13.5 [tool.uv] 其他实用项</div>
+      <table>
+        <tr><th>配置</th><th>作用</th></tr>
+        <tr><td><code>package = false</code></td><td>标记<b>应用项目</b>,uv 不把 pylearn 本身当包安装。学习项目建议加,sync 更快、少坑(否则 uv 会尝试构建项目本身)</td></tr>
+        <tr><td><code>[[tool.uv.index]]</code></td><td><b>项目级镜像源</b>,写在这里会进 git(团队共享)。和机器级 <code>~/.config/uv/uv.toml</code>(见第 11 节)二选一</td></tr>
+        <tr><td><code>[tool.uv.sources]</code></td><td>指定某包从特殊源装,如 <b>PyTorch CUDA</b> 从官方源(Win + NVIDIA 用)</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">13.6 PyLearn 完整 pyproject.toml(含 [tool.uv])</div>
+<pre class="cmd">[project]
+name = "pylearn"
+version = "0.1.0"
+description = "Python 学习项目"
+requires-python = "&gt;=3.11"
+dependencies = ["numpy&gt;=2.0", "pandas&gt;=2.3"]
+
+[dependency-groups]
+dev    = ["ruff"]
+web    = ["flask", "PyMySQL", "SQLAlchemy", "setuptools"]
+game   = ["pygame"]
+ml     = ["scikit-learn", "matplotlib", "jieba", "joblib", "tensorflow"]
+dl     = ["torch", "torchvision", "torchsummary", "transformers", "datasets", "matplotlib", "pillow", "tensorflow"]
+stats  = ["scikit-learn", "matplotlib", "scipy", "seaborn", "imbalanced-learn", "pydotplus"]
+jupyter= ["jupyterlab", "ipykernel"]
+face   = ["fastapi", "uvicorn", "opencv-python-headless", "insightface", "onnxruntime", "faiss-cpu", "PyMySQL", "python-multipart"]
+
+[tool.uv]
+package = false                    <span class="c"># 应用项目,不把 pylearn 当包安装</span>
+default-groups = ["dev", "ml"]     <span class="c"># uv sync 默认装 dev + ml(主攻方向);只学基础可改 ["dev"]</span>
+</pre>
+      <div class="callout">💡 配上这个 <code>default-groups</code>,日常一句 <code>uv sync</code> 就拿齐 numpy/pandas + dev + ml,跑机器学习文件直接 <code>uv run python ...</code>;要临时跑深度学习再加 <code>uv sync --group dl</code>。<b>这就是「多组变省心」的正式写法</b>(比每次手敲 <code>--group</code> 更稳,且新机器 clone 后同样行为)。</div>
+    </div>
+  </section>
+
+  <!-- ============ 14 清理与磁盘 ============ -->
+  <section id="cleanup" class="module">
+    <div class="mod-head"><span class="idx">14</span><h2>清理遗留依赖,避免磁盘膨胀</h2><span class="ai-tag">维护</span></div>
+    <p class="lead">uv 的磁盘占用来自<b>四个地方</b>。核心原则:<code>uv.lock</code> 已提交进 git,<code>.venv</code> 和缓存<b>随时能由它重建</b>——所以放心删。</p>
+
+    <div class="block">
+      <div class="block-h">第一步:磁盘体检(看清各处占用)</div>
+<pre class="cmd"><span class="p">$</span> du -sh .venv                              <span class="c"># 当前项目环境多大(几百 MB ~ 几 GB)</span>
+<span class="p">$</span> uv cache dir                              <span class="c"># 缓存位置(Mac 多为 ~/Library/Caches/uv)</span>
+<span class="p">$</span> du -sh $(uv cache dir)                    <span class="c"># 缓存多大(随项目增多会涨到好几 GB)</span>
+<span class="p">$</span> du -sh ~/anaconda3/envs/* 2&gt;/dev/null     <span class="c"># 旧 conda 环境各占多少(迁移遗留的大头)</span>
+</pre>
+    </div>
+
+    <div class="block">
+      <div class="block-h">① 项目级:不想要这个项目的环境了</div>
+<pre class="cmd"><span class="p">$</span> rm -rf .venv          <span class="c"># 直接删,要再用就 uv sync 重建</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>删掉项目的虚拟环境,释放它占的全部空间。</div>
+        <div class="row"><span class="nb f">为什么安全</span>有 <code>uv.lock</code> 在,<code>uv sync</code> 随时复原到一模一样。<b>代码和 lock 没动,环境只是它的实例化</b>。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">② 缓存级:uv 全局下载缓存(释放空间最多)</div>
+<pre class="cmd"><span class="p">$</span> uv cache prune        <span class="c"># 只删不可达/废弃条目(安全,推荐日常用)</span>
+<span class="p">$</span> uv cache clean        <span class="c"># 清空全部缓存(下次 sync 重新下载)</span>
+<span class="p">$</span> uv cache clean torch  <span class="c"># 只清某个包的缓存</span>
+</pre>
+      <div class="note">
+        <div class="row"><span class="nb w">做什么</span>清 uv 下载过的 wheel 缓存。这是磁盘膨胀的隐形大头。</div>
+        <div class="row"><span class="nb f">取舍</span>缓存能让多项目复用同一份 wheel(省下载时间);<code>clean</code> 后再装会重新下。<b>磁盘紧张就 clean,不紧张就 prune</b>。</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h">③ Python 版本级:删不用的托管解释器</div>
+<pre class="cmd"><span class="p">$</span> uv python list              <span class="c"># 看装了哪些版本</span>
+<span class="p">$</span> uv python uninstall 3.10    <span class="c"># 删掉不再用的旧版本</span>
+</pre>
+    </div>
+
+    <div class="block">
+      <div class="block-h">④ 彻底告别 conda(从 Win 迁移后清遗留)</div>
+<pre class="cmd"><span class="c"># 看还有哪些 conda 环境</span>
+<span class="p">$</span> conda env list
+<span class="p">$</span> du -sh ~/anaconda3/envs/* 2&gt;/dev/null     <span class="c"># 或 ~/miniconda3 / ~/miniforge3</span>
+<span class="c"># 逐个删(保留 base 即可),或整个 conda 都不要了:</span>
+<span class="p">$</span> rm -rf ~/anaconda3
+</pre>
+      <div class="callout warn">⚠ 删整个 anaconda 前,确认里面没有你要留的环境/数据。<b>删完记得清理 <code>~/.zshrc</code> 里的 conda init 段</b>(Mac),否则开终端会报找不到 conda。Anaconda 本体就有 ~3 GB,删掉释放最明显。</div>
+    </div>
+
+    <div class="value-card">口诀:<b>项目不想要删 .venv,磁盘紧张清 cache,旧版本卸 python,转投 uv 删 conda</b>。lock 在 git 里,删什么都不怕。</div>
+  </section>
+
+  <!-- ============ 15 PyLearn 分组全貌 ============ -->
+  <section id="groups" class="module">
+    <div class="mod-head"><span class="idx">15</span><h2>附录:PyLearn 依赖分组全貌与运行映射</h2></div>
+    <p class="lead">下面是你 <code>pyproject.toml</code> 跑完 <b>第 6 节</b>所有 <code>uv add --group</code> 后的最终形态:</p>
+<pre class="cmd"><span class="c"># pyproject.toml 最终形态</span>
+[project]
+name = "pylearn"
+requires-python = "&gt;=3.11"
+dependencies = ["numpy&gt;=2.0", "pandas&gt;=2.3"]   <span class="c"># 默认:21.numpy-pandas 等共用</span>
+
+[dependency-groups]
+web    = ["flask", "PyMySQL", "SQLAlchemy", "setuptools"]                                <span class="c"># 1.基础 + 3.flask</span>
+game   = ["pygame"]                                                                       <span class="c"># 2.game</span>
+ml     = ["scikit-learn", "matplotlib", "jieba", "joblib", "tensorflow"]                  <span class="c"># 22.机器学习</span>
+dl     = ["torch", "torchvision", "torchsummary", "transformers", "datasets",
+          "matplotlib", "pillow", "tensorflow"]                                           <span class="c"># 23.深度学习</span>
+stats  = ["scikit-learn", "matplotlib", "scipy", "seaborn",
+          "imbalanced-learn", "pydotplus"]                                                <span class="c"># 24 + 28(notebook)</span>
+jupyter= ["jupyterlab", "ipykernel"]                                                      <span class="c"># 6 个 .ipynb</span>
+face   = ["fastapi", "uvicorn", "opencv-python-headless", "insightface", "onnxruntime",
+          "faiss-cpu", "PyMySQL", "python-multipart"]                                     <span class="c"># face 服务</span>
+</pre>
+
+    <div class="block">
+      <div class="block-h">模块 → 运行命令(照这个跑就行)</div>
+      <table>
+        <tr><th>模块</th><th>同步(装依赖)</th><th>运行</th></tr>
+        <tr><td><b>1.基础</b></td><td><code>uv sync --group web</code></td><td><code>uv run --group web python 1.基础/xxx.py</code></td></tr>
+        <tr><td><b>2.game</b></td><td><code>uv sync --group game</code></td><td><code>uv run --group game python 2.game/xxx.py</code></td></tr>
+        <tr><td><b>21.numpy-pandas</b></td><td><code>uv sync</code></td><td><code>uv run python 21.numpy-pandas/xxx.py</code></td></tr>
+        <tr><td><b>22.机器学习</b></td><td><code>uv sync --group ml</code></td><td><code>uv run --group ml python 22.机器学习/xxx.py</code></td></tr>
+        <tr><td><b>23.深度学习</b></td><td><code>uv sync --group dl</code></td><td><code>uv run --group dl python 23.深度学习/xxx.py</code></td></tr>
+        <tr><td><b>24 / 28 算法</b><br>(notebook)</td><td><code>uv sync --group jupyter --group stats</code></td><td><code>uv run --group jupyter --group stats jupyter lab</code></td></tr>
+        <tr><td><b>3.flask</b></td><td><code>uv sync --group web</code></td><td><code>uv run --group web python 3.flask/xxx.py</code></td></tr>
+        <tr><td><b>face</b></td><td><code>uv sync --group face</code></td><td><code>uv run --group face uvicorn main:app</code><br><span style="color:var(--ink3);font-size:12px">(入口文件名按 face 实际改)</span></td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block-h">平台兼容坑(不处理会跑不起来)</div>
+      <table>
+        <tr><th>包 / 场景</th><th>坑</th><th>处理</th></tr>
+        <tr><td><b>pydotplus</b><br>(24.决策树)</td><td>画图依赖系统 <b>graphviz 二进制</b>,光 uv add 装不全</td><td>Mac:<code>brew install graphviz</code>;Win:装 Graphviz 并加入 PATH</td></tr>
+        <tr><td><b>tensorflow</b><br>(Mac)</td><td>Apple Silicon 2.13+ 原生可装,但<b>无 CUDA,不能 GPU 训练</b></td><td>学习 / 推理够用;要 GPU 训练换 Windows + NVIDIA</td></tr>
+        <tr><td><b>torch</b></td><td>Mac 默认装 CPU+MPS 版(Apple Silicon 可用 MPS 加速)</td><td>Win + NVIDIA 要 CUDA 版时,用 <code>[[tool.uv.index]]</code> 指 PyTorch 官方源另放一组</td></tr>
+        <tr><td><b>insightface / onnxruntime</b><br>(face)</td><td>部分预训练模型依赖 CUDA,<b>Mac 上可能跑不全</b></td><td>Mac 能装能起服务;重模型推理建议 Windows + GPU</td></tr>
+        <tr><td><b>mypackage</b><br>(1.基础)</td><td>不是 PyPI 包,是<b>教学用的本地自定义包</b></td><td>无需安装;运行 <code>hm_05导入包.py</code> 时它在同目录,属面向对象「自定义包导入」演示</td></tr>
+        <tr><td><b>setuptools</b><br>(1.基础)</td><td>uv 创建的 venv <b>默认不含</b> setuptools</td><td>已放进 web 组;<code>setup.py</code> 打包教学脚本才能 <code>import setuptools</code></td></tr>
+      </table>
+    </div>
+
+    <div class="value-card">所有包名都<b>来自实际扫描</b>(.py 的 AST import + 6 个 notebook + face 的 requirements.txt),没有「等等」。按上面映射表同步 + 运行,代码就能跑起来。</div>
+  </section>
+
+  <!-- ============ 实操顺序 ============ -->
+  <section id="flow" class="module">
+    <div class="mod-head"><span class="idx">·</span><h2>建议的实操顺序(照着敲一遍)</h2></div>
+    <ol class="steps">
+      <li><div class="stxt"><span class="k">brew install uv</span> → <span class="k">uv --version</span></div></li>
+      <li><div class="stxt">清理根目录残留(<b>第 3 节</b>那 5 条 <code>rm</code>)</div></li>
+      <li><div class="stxt"><span class="k">uv init --name pylearn --python 3.11</span> → 打开 pyproject.toml 看看</div></li>
+      <li><div class="stxt"><span class="k">uv add numpy pandas</span> → 注意 <code>.venv</code> 出现了、<code>uv.lock</code> 生成了</div></li>
+      <li><div class="stxt">按 <b>第 6.2 节</b>把要用的组依次 <code>uv add --group ...</code>(先加 web / game / ml 等轻的,<code>dl</code> / <code>face</code> 这种重的最后加,或暂时不加)</div></li>
+      <li><div class="stxt"><span class="k">uv run --group ml python -c "import sklearn; print('ok')"</span> → 验证某组能跑</div></li>
+      <li><div class="stxt">把 <code>.venv/</code> 确认进 <code>.gitignore</code>(<b>第 10 节</b>)</div></li>
+      <li><div class="stxt"><span class="k">git add pyproject.toml uv.lock .python-version</span> → 提交这三个</div></li>
+    </ol>
+    <div class="value-card" style="margin-top:24px">走完这 8 步,你就真正掌握了 uv 的核心循环:<b>声明(pyproject)→ 锁定(uv.lock)→ 同步(.venv)→ 运行(uv run)</b>。不想要了就按 <b>第 14 节</b>清理,删了随时能重建。</div>
+  </section>
+
+  <div class="foot">PyLearn · uv 环境管理操作手册 · 对应 2.uv-环境管理.md · 自学版 v1.1</div>
+</main>
+</div>
+
+<script>
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.width=(window.scrollY/h*100)+'%';
+  });
+  const links=[...document.querySelectorAll('nav.toc a')];
+  const secs=[...document.querySelectorAll('section.module')];
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        const id=e.target.id;
+        links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+      }
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

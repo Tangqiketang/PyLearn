@@ -13,10 +13,7 @@ __pycache__/
 
 ## 压缩文件
 *.gz
-/.idea/misc.xml
-/.idea/modules.xml
-/.idea/inspectionProfiles/profiles_settings.xml
-/.idea/PyLearn.iml
+/.idea
 /23.深度学习/pytorch/1.LeNet/data/FashionMNIST/raw/t10k-images-idx3-ubyte
 /23.深度学习/pytorch/2.AlexNet/data/FashionMNIST/raw/t10k-images-idx3-ubyte
 /23.深度学习/pytorch/2.AlexNet/data/FashionMNIST/raw/t10k-labels-idx1-ubyte
@@ -24,6 +21,7 @@ __pycache__/
 /23.深度学习/pytorch/2.AlexNet/data/FashionMNIST/raw/train-images-idx3-ubyte
 /23.深度学习/pytorch/1.LeNet/data/FashionMNIST/raw/train-labels-idx1-ubyte
 /23.深度学习/pytorch/2.AlexNet/data/FashionMNIST/raw/train-labels-idx1-ubyte
-/.idea/vcs.xml
 /23.深度学习/pytorch/1.LeNet/data/FashionMNIST/raw/t10k-labels-idx1-ubyte
-.vscode/settings.json
+/.venv
+/.claude
+/.vscode
