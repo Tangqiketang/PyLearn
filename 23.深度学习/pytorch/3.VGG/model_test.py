@@ -21,7 +21,12 @@ def test_data_process():
 
 def test_model_process(model, test_dataloader):
     # 设定测试所用到的设备，有GPU用GPU没有GPU用CPU
-    device = "cuda" if torch.cuda.is_available() else 'cpu'
+    # 有 CUDA 用 CUDA(4090 服务器),没有则用 Apple Silicon 的 MPS(Mac GPU),都没有才用 CPU
+    device = torch.device(
+        "cuda" if torch.cuda.is_available()
+        else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        else "cpu"
+    )
 
     # 讲模型放入到训练设备中
     model = model.to(device)

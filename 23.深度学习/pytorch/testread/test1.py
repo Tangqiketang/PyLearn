@@ -10,7 +10,12 @@ BATCH_SIZE = 4
 EPOCHS = 3
 LEARNING_RATE = 2e-5
 MAX_LENGTH = 512
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# 有 CUDA 用 CUDA(4090 服务器),没有则用 Apple Silicon 的 MPS(Mac GPU),都没有才用 CPU
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    else "cpu"
+)
 
 # 加载模型和分词器
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)

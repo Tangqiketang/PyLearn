@@ -92,7 +92,12 @@ class GoogLeNet(nn.Module):
         return x
 
 if __name__ == "__main__":
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # 有 CUDA 用 CUDA(4090 服务器),没有则用 Apple Silicon 的 MPS(Mac GPU),都没有才用 CPU
+    device = torch.device(
+        "cuda" if torch.cuda.is_available()
+        else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        else "cpu"
+    )
     model = GoogLeNet(Inception).to(device)
     ## 3通道
     print(summary(model, (3, 224, 224)))

@@ -38,7 +38,12 @@ class LeNet(nn.Module):
 
 
 if __name__ == "__main__":
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # 有 CUDA 用 CUDA(4090 服务器),没有则用 Apple Silicon 的 MPS(Mac GPU),都没有才用 CPU
+    device = torch.device(
+        "cuda" if torch.cuda.is_available()
+        else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        else "cpu"
+    )
     model = LeNet().to(device)
     ##输入图像为28*28*1。  参数个数=输出通道数*（输入通道*卷积核高*卷积核宽+1）=6*（1*5*5+1）。这里的+1是因为偏置个数
     summary(model, (1, 28, 28))

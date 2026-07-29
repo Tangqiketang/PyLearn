@@ -41,7 +41,12 @@ def train_val_data_process():
 
 def train_model_process(model, train_dataloader, val_dataloader, num_epochs):
     # 设定训练所用到的设备，有GPU用GPU没有GPU用CPU
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # 有 CUDA 用 CUDA(4090 服务器),没有则用 Apple Silicon 的 MPS(Mac GPU),都没有才用 CPU
+    device = torch.device(
+        "cuda" if torch.cuda.is_available()
+        else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        else "cpu"
+    )
     # 使用随机梯度下降Adam优化器，学习率为0.001。 梯度下降包括一些算法，如SGD、Adam
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     # 损失函数为交叉熵函数
