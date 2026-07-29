@@ -68,7 +68,11 @@ if __name__ == "__main__":
 
 
     # 设定测试所用到的设备，有GPU用GPU没有GPU用CPU
-    # device = "cuda" if torch.cuda.is_available() else 'cpu'
+    # device = torch.device(
+    #     "cuda" if torch.cuda.is_available()
+    #     else "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    #     else "cpu"
+    # )
     # model = model.to(device)
     #
     # classes = ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat', 'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
