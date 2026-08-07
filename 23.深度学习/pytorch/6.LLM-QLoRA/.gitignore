@@ -1,0 +1,7 @@
+# 训练产出
+outputs/
+*.pth
+
+# Python
+__pycache__/
+*.pyc

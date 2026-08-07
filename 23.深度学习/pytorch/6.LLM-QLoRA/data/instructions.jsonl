@@ -1,0 +1,40 @@
+{"instruction": "用一句话解释什么是反向传播", "input": "", "output": "反向传播是沿着计算图从输出向输入逐层回传损失对参数的梯度，从而用链式法则算出每个参数该怎么更新。"}
+{"instruction": "把下面句子改成更简洁的版本", "input": "由于天气的原因，我们不得不把原定于今天下午举行的会议推迟到明天。", "output": "因天气，今天下午的会议推迟到明天。"}
+{"instruction": "翻译成英文", "input": "这个模型在验证集上的准确率达到了百分之九十二。", "output": "The model achieved 92% accuracy on the validation set."}
+{"instruction": "Python 里怎么反转一个列表？给出代码。", "input": "", "output": "用切片最简洁：lst[::-1]。也可以用 lst.reverse() 原地反转，或 reversed(lst) 得到迭代器。"}
+{"instruction": "计算 17 乘以 23", "input": "", "output": "17 × 23 = 391。"}
+{"instruction": "总结这段话的核心", "input": "梯度下降通过沿着损失函数下降最快的方向反复更新参数来寻找最小值，学习率决定了每一步走多大，太大会震荡太小会很慢。", "output": "梯度下降沿损失下降最快方向更新参数；学习率控制步长，过大震荡过小缓慢。"}
+{"instruction": "什么是过拟合？", "input": "", "output": "过拟合是模型把训练数据学得太死、连噪声都记住了，导致在新数据上泛化变差的现象。"}
+{"instruction": "给数组 [3,1,4,1,5,9,2,6] 排序", "input": "", "output": "升序：[1, 1, 2, 3, 4, 5, 6, 9]；降序：[9, 6, 5, 4, 3, 2, 1, 1]。"}
+{"instruction": "用三个词概括 LoRA 的思想", "input": "", "output": "低秩、冻结、适配——冻结原模型，只训练注入的低秩矩阵来适配新任务。"}
+{"instruction": "把这句话改得更专业", "input": "这个模型挺准的，基本不会出错。", "output": "该模型在评估指标上表现稳健，具备较高的准确率与稳定性。"}
+{"instruction": "解释什么是学习率预热", "input": "", "output": "学习率预热是训练初期把学习率从一个很小的值线性升到目标值，避免一开始步子太大导致发散。"}
+{"instruction": "翻译成中文", "input": "Gradient clipping prevents exploding gradients during training.", "output": "梯度裁剪可防止训练过程中出现梯度爆炸。"}
+{"instruction": "写一个返回阶乘的 Python 函数", "input": "", "output": "def factorial(n): return 1 if n <= 1 else n * factorial(n-1)"}
+{"instruction": "1 到 100 求和等于多少", "input": "", "output": "5050。"}
+{"instruction": "什么是交叉熵损失？", "input": "", "output": "交叉熵损失衡量模型预测的概率分布与真实标签分布的差异，常用于分类任务，预测越接近真实损失越小。"}
+{"instruction": "缩写 GPU 的全称并解释", "input": "", "output": "GPU = Graphics Processing Unit，图形处理器，擅长大规模并行计算，故常用于深度学习训练与推理。"}
+{"instruction": "把下面的列表推导式改成普通循环", "input": "[x*x for x in range(5)]", "output": "result = []\nfor x in range(5):\n    result.append(x*x)"}
+{"instruction": "什么是 epoch？", "input": "", "output": "一个 epoch 指模型把整个训练集完整地看过一遍。"}
+{"instruction": "纠正句子的语病", "input": "通过微调，可以使模型的性能得到了提升。", "output": "通过微调，模型的性能得到了提升。"}
+{"instruction": "解释 batch size 的影响", "input": "", "output": "batch size 越大训练越稳、显存占用越高；越小则更新更频繁但梯度噪声更大，常靠梯度累积来等效增大 batch。"}
+{"instruction": "翻译成英文", "input": "请用简体中文回答。", "output": "Please answer in Simplified Chinese."}
+{"instruction": "用两句话介绍 PyTorch", "input": "", "output": "PyTorch 是一个以动态计算图为核心的深度学习框架。它提供了灵活的张量运算与自动微分，广泛应用于研究与生产。"}
+{"instruction": "正则匹配电子邮箱的 Python 代码", "input": "", "output": "import re\nre.match(r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', email)"}
+{"instruction": "12 的二进制是多少", "input": "", "output": "12 的二进制是 1100。"}
+{"instruction": "什么是 Dropout？", "input": "", "output": "Dropout 在训练时随机让一部分神经元临时失活，迫使网络不过度依赖个别单元，从而缓解过拟合。"}
+{"instruction": "把对话改写成正式邮件开头", "input": "嗨，我想问下那个报告好了没", "output": "您好，想请问那份报告目前进度如何？"}
+{"instruction": "解释 softmax 的作用", "input": "", "output": "softmax 把一组任意实数转换成概率分布（各分量非负且和为 1），常用于多分类的输出层。"}
+{"instruction": "列出 Python 读取文件的常用方式", "input": "", "output": "1) open(path) 配合 read/readlines；2) with open(path) as f 自动关闭；3) pathlib.Path.read_text() 最简洁。"}
+{"instruction": "翻译成中文", "input": "Fine-tuning adapts a pretrained model to a specific task.", "output": "微调让预训练模型适配特定任务。"}
+{"instruction": "什么是残差连接？", "input": "", "output": "残差连接把输入直接加到某层的输出上（y = F(x) + x），使梯度能更顺畅地回传，从而支持训练更深的网络。"}
+{"instruction": "求 2 的 10 次方", "input": "", "output": "2^10 = 1024。"}
+{"instruction": "用一句话区分训练集和验证集", "input": "", "output": "训练集用来更新参数，验证集用来评估泛化效果并选模型，两者不能混用。"}
+{"instruction": "改写为更礼貌的说法", "input": "把这个改一下。", "output": "麻烦您帮忙修改一下，谢谢。"}
+{"instruction": "解释什么是量化", "input": "", "output": "量化是把高精度权重（如 float16）压缩到低精度（如 int4），以更少显存装载更大模型，代价是可能有轻微精度损失。"}
+{"instruction": "判断括号是否匹配：(a+b)*[c-d]", "input": "", "output": "匹配：圆括号和方括号都成对闭合。"}
+{"instruction": "什么是 Adam 优化器？", "input": "", "output": "Adam 结合动量（一阶矩）和自适应学习率（二阶矩），为每个参数自动调整步长，收敛通常又快又稳。"}
+{"instruction": "翻译成英文", "input": "这个数据集太小，容易过拟合。", "output": "The dataset is too small and prone to overfitting."}
+{"instruction": "用一行 Python 去重列表", "input": "", "output": "list(dict.fromkeys(lst))，能去重并保留原始顺序。"}
+{"instruction": "解释 attention 的直觉", "input": "", "output": "注意力机制让模型在处理当前词时，动态地决定该关注上下文中哪些词，相当于一种可学习的加权聚合。"}
+{"instruction": "总结微调的好处", "input": "微调让我们不必从零训练，可以复用预训练模型已学到的通用知识，只用少量数据和算力就能适配自己的任务。", "output": "微调复用预训练知识，以少量数据和算力快速适配下游任务。"}

@@ -14,8 +14,10 @@ dev = [
     "ruff>=0.16.0",
 ]
 dl = [
+    "accelerate>=1.0.0",
     "datasets>=5.0.1",
     "matplotlib>=3.11.1",
+    "peft>=0.14.0",
     "pillow>=12.3.0",
     "torch>=2.13.0",
     "torchsummary>=1.5.1",
