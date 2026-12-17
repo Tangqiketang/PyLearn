@@ -19,10 +19,10 @@ nohup python -m vllm.entrypoints.openai.api_server \
  --gpu-memory-utilization 0.9 \
  --max-model-len 131072 \
  --max-num-seqs 8 \
- --dtype float16 \
+ --dtype bfloat16 \
  --enable-prefix-caching \
  --enable-auto-tool-choice \
- --tool-call-parser qwen3_coder \
+ --tool-call-parser qwen3_xml \
  --reasoning-parser qwen3 \
  --default-chat-template-kwargs '{"enable_thinking": false}' \
  --trust-remote-code \
@@ -40,10 +40,10 @@ nohup python -m vllm.entrypoints.openai.api_server \
       --gpu-memory-utilization 0.9 \
       --max-model-len 131072 \
       --max-num-seqs 8 \
-      --dtype float16 \
+      --dtype bfloat16 \
       --enable-prefix-caching \
       --enable-auto-tool-choice \
-      --tool-call-parser qwen3_coder \
+      --tool-call-parser qwen3_xml \
       --reasoning-parser qwen3 \
       --trust-remote-code \
       > /root/vllm_chaos36_27b_awq.log 2>&1 &
@@ -78,9 +78,9 @@ nohup python -m vllm.entrypoints.openai.api_server \
 参数: --dtype
 说明: 模型计算精度
 默认值: auto（从 config 推断）
-你的当前值: float16
-推荐值: auto
-注意事项: AWQ 反量化内核用 FP16，auto 可正确推断；float16 也行但 auto 更通用
+你的当前值: bfloat16
+推荐值: bfloat16
+注意事项: 模型配置原生 dtype 为 BF16；本架构（Qwen3.5 系 GDN 线性注意力）在 float16 下会溢出成 NaN（表现为持续输出 !），不可改为 float16
 ────────────────────────────────────────
 参数: --trust-remote-code
 说明: 允许加载 HuggingFace 自定义模型代码
@@ -146,7 +146,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
 
 参数: --kv-cache-dtype
 说明: KV Cache 数据精度
-默认值: auto（同模型 dtype，即 fp16）
+默认值: auto（同模型 dtype，即 bfloat16）
 你的当前值: 未指定（fp16）
 推荐值: fp8
 注意事项: 最关键的新增参数。 KV Cache 内存减半。RTX 4090（SM 8.9）原生支持 FP8。可选值：auto/fp8/fp8_e4m3/fp8_e5m2/float16/bfloat16。注意：不支持 int8，之前我的建议有误
@@ -207,9 +207,9 @@ nohup python -m vllm.entrypoints.openai.api_server \
 参数: --tool-call-parser
 说明: Tool call 输出解析器
 默认值: None
-你的当前值: qwen3_coder
-推荐值: 不变
-注意事项: vLLM 0.19 内置 qwen3_coder 解析器。其他可选：hermes、qwen3_xml、pythonic 等（共 30+ 种）
+你的当前值: qwen3_xml
+推荐值: qwen3_xml
+注意事项: vLLM 0.19 内置 qwen3_xml 解析器，按文本解析 XML 工具调用格式，流式稳定。不要用 qwen3_coder：其流式解析依赖 <tool_call> 特殊 token id，模型偶发用普通 token 拼出标签时会漏检并把原始 XML 透传给客户端。其他可选：hermes、pythonic 等（共 30+ 种）
 ────────────────────────────────────────
 参数: --reasoning-parser
 说明: 思维链内容解析器，分离 reasoning 和 content
@@ -325,13 +325,13 @@ nohup python -m vllm.entrypoints.openai.api_server \
  --gpu-memory-utilization 0.92 \
  --max-model-len 180000 \
  --max-num-seqs 8 \
- --dtype float16 \
+ --dtype bfloat16 \
  --kv-cache-dtype fp8 \
  --enable-prefix-caching \
  --enable-chunked-prefill \
  --cudagraph-capture-sizes 1 2 4 8 \
  --enable-auto-tool-choice \
- --tool-call-parser qwen3_coder \
+ --tool-call-parser qwen3_xml \
  --reasoning-parser qwen3 \
  --default-chat-template-kwargs '{"enable_thinking": false}' \
  --trust-remote-code \
@@ -346,7 +346,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
 ├───────────────────────────┼─────────────────┼───────────────────────────────────────────┤
 │ --max-model-len │ 131072 → 262144 │ 上下文 128k → 256k（模型原生极限） │
 ├───────────────────────────┼─────────────────┼───────────────────────────────────────────┤
-│ --dtype │ float16 → auto │ 让 vLLM 自动选择最优精度 │
+│ --dtype │ float16 → bfloat16 │ 模型原生 BF16；fp16 下 GDN 线性注意力会溢出成 NaN │
 ├───────────────────────────┼─────────────────┼───────────────────────────────────────────┤
 │ --kv-cache-dtype │ (无) → fp8 │ KV Cache 内存减半，256k 的关键前提 │
 ├───────────────────────────┼─────────────────┼───────────────────────────────────────────┤

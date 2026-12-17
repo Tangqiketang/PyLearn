@@ -17,11 +17,11 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --gpu-memory-utilization 0.9 \
     --max-model-len 98304 \
     --max-num-seqs 8 \
-    --dtype float16 \
+    --dtype bfloat16 \
     --quantization gptq_marlin \
     --enable-prefix-caching \
     --enable-auto-tool-choice \
-    --tool-call-parser qwen3_coder \
+    --tool-call-parser qwen3_xml \
     --reasoning-parser qwen3 \
     --default-chat-template-kwargs '{"enable_thinking": false}' \
     --trust-remote-code \

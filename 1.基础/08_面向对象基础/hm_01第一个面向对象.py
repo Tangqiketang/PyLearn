@@ -54,7 +54,7 @@ A.staticmethod()
 class Cat(object):
     #重写new方法
     def __new__(cls, *args, **kwargs):
-        print("__new__创建对象，分配空姐")
+        print("__new__创建对象,cls=",cls)
         ###return super().__new__(cls)
         return object.__new__(cls)
 
